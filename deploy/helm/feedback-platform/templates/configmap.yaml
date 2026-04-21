@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "feedback-platform.fullname" . }}-config
+data:
+  REQUIRES_SECOND_APPROVER: {{ .Values.api.env.requiresSecondApprover | quote }}
+  DATABASE_SSL: {{ .Values.api.env.databaseSsl | quote }}
+  DATABASE_SYNCHRONIZE: {{ .Values.api.env.databaseSynchronize | quote }}
+  DATABASE_LOGGING: {{ .Values.api.env.databaseLogging | quote }}
+  MCP_DISPATCH_URL: {{ .Values.api.env.mcpDispatchUrl | quote }}
+  FEEDBACK_API_BASE_URL: "https://{{ .Values.ingress.host }}/api"
+  FEEDBACK_SOCKET_BASE_URL: "https://{{ .Values.ingress.host }}/feedback"
+  FEEDBACK_APP_KEY: {{ .Release.Name | quote }}

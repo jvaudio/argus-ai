@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "feedback-platform.fullname" . }}-ui
+spec:
+  replicas: {{ .Values.ui.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "feedback-platform.name" . }}
+      app.kubernetes.io/component: ui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "feedback-platform.name" . }}
+        app.kubernetes.io/component: ui
+    spec:
+      containers:
+        - name: ui
+          image: "{{ .Values.ui.image.repository }}:{{ .Values.ui.image.tag }}"
+          imagePullPolicy: {{ .Values.ui.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+          env:
+            - name: FEEDBACK_API_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "feedback-platform.fullname" . }}-config
+                  key: FEEDBACK_API_BASE_URL
+            - name: FEEDBACK_SOCKET_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "feedback-platform.fullname" . }}-config
+                  key: FEEDBACK_SOCKET_BASE_URL
+            - name: FEEDBACK_APP_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "feedback-platform.fullname" . }}-config
+                  key: FEEDBACK_APP_KEY
+            - name: REQUIRES_SECOND_APPROVER
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "feedback-platform.fullname" . }}-config
+                  key: REQUIRES_SECOND_APPROVER
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20

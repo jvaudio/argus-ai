@@ -1,0 +1,17 @@
+ui:
+  image:
+    tag: staging
+
+api:
+  image:
+    tag: staging
+  env:
+    requiresSecondApprover: true
+    databaseSynchronize: false
+
+mcp:
+  image:
+    tag: staging
+
+ingress:
+  host: feedback-platform.staging.example.com

@@ -1,0 +1,21 @@
+{
+  "name": "feedback-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Feedback overlay platform with Angular, NestJS, and MCP dispatch.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -ws --if-present",
+    "test": "npm run test -w @feedback-platform/feedback-api && npm run test -w @feedback-platform/feedback-mcp && npm run test -w @feedback-platform/contracts",
+    "lint": "npm run lint -ws --if-present",
+    "dev:ui": "npm run start -w @feedback-platform/feedback-ui",
+    "dev:api": "npm run start:dev -w @feedback-platform/feedback-api",
+    "dev:mcp": "npm run start:dev -w @feedback-platform/feedback-mcp"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

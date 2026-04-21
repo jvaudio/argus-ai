@@ -1,0 +1,52 @@
+nameOverride: ""
+fullnameOverride: ""
+
+imagePullSecrets: []
+
+ui:
+  replicaCount: 2
+  image:
+    repository: registry.example.com/feedback-platform/feedback-ui
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+
+api:
+  replicaCount: 2
+  image:
+    repository: registry.example.com/feedback-platform/feedback-api
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3000
+  env:
+    requiresSecondApprover: false
+    databaseSsl: true
+    databaseSynchronize: false
+    databaseLogging: false
+    mcpDispatchUrl: http://feedback-platform-feedback-mcp:3100
+
+mcp:
+  replicaCount: 2
+  image:
+    repository: registry.example.com/feedback-platform/feedback-mcp
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3100
+
+ingress:
+  enabled: true
+  className: nginx
+  host: feedback-staging.example.internal
+  annotations: {}
+
+secrets:
+  databaseUrl: ""
+  mcpDispatchToken: ""
+  geminiApiKey: ""
+  geminiAgentEndpoint: ""

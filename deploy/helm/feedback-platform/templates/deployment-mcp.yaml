@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "feedback-platform.fullname" . }}-mcp
+spec:
+  replicas: {{ .Values.mcp.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "feedback-platform.name" . }}
+      app.kubernetes.io/component: mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "feedback-platform.name" . }}
+        app.kubernetes.io/component: mcp
+    spec:
+      containers:
+        - name: mcp
+          image: "{{ .Values.mcp.image.repository }}:{{ .Values.mcp.image.tag }}"
+          imagePullPolicy: {{ .Values.mcp.image.pullPolicy }}
+          ports:
+            - containerPort: 3100
+          env:
+            - name: PORT
+              value: "3100"
+            - name: MCP_DISPATCH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "feedback-platform.fullname" . }}-secrets
+                  key: MCP_DISPATCH_TOKEN
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "feedback-platform.fullname" . }}-secrets
+                  key: GEMINI_API_KEY
+            - name: GEMINI_AGENT_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "feedback-platform.fullname" . }}-secrets
+                  key: GEMINI_AGENT_ENDPOINT
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 3100
+            initialDelaySeconds: 8
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3100
+            initialDelaySeconds: 12
+            periodSeconds: 20

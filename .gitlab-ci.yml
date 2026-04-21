@@ -1,0 +1,68 @@
+stages:
+  - lint
+  - test
+  - build
+  - image
+  - deploy_staging
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+  FEEDBACK_RELEASE: feedback-platform
+
+lint:
+  image: node:22-alpine
+  stage: lint
+  script:
+    - npm ci
+    - npm run lint
+
+test:
+  image: node:22-alpine
+  stage: test
+  script:
+    - npm ci
+    - npm run test
+
+build:
+  image: node:22-alpine
+  stage: build
+  script:
+    - npm ci
+    - npm run build
+
+image:
+  image: docker:27
+  stage: image
+  services:
+    - docker:27-dind
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -f apps/feedback-ui/Dockerfile -t "$CI_REGISTRY_IMAGE/feedback-ui:$CI_COMMIT_SHA" .
+    - docker build -f apps/feedback-api/Dockerfile -t "$CI_REGISTRY_IMAGE/feedback-api:$CI_COMMIT_SHA" .
+    - docker build -f apps/feedback-mcp/Dockerfile -t "$CI_REGISTRY_IMAGE/feedback-mcp:$CI_COMMIT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE/feedback-ui:$CI_COMMIT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/feedback-api:$CI_COMMIT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/feedback-mcp:$CI_COMMIT_SHA"
+
+deploy_staging:
+  image: alpine/helm:3.16.2
+  stage: deploy_staging
+  when: manual
+  script:
+    - helm upgrade --install "$FEEDBACK_RELEASE" deploy/helm/feedback-platform \
+      --namespace staging --create-namespace \
+      --values deploy/helm/feedback-platform/values-staging.yaml \
+      --set ui.image.repository="$CI_REGISTRY_IMAGE/feedback-ui" \
+      --set ui.image.tag="$CI_COMMIT_SHA" \
+      --set api.image.repository="$CI_REGISTRY_IMAGE/feedback-api" \
+      --set api.image.tag="$CI_COMMIT_SHA" \
+      --set mcp.image.repository="$CI_REGISTRY_IMAGE/feedback-mcp" \
+      --set mcp.image.tag="$CI_COMMIT_SHA" \
+      --set secrets.databaseUrl="$STAGING_DATABASE_URL" \
+      --set secrets.mcpDispatchToken="$STAGING_MCP_DISPATCH_TOKEN" \
+      --set secrets.geminiApiKey="$STAGING_GEMINI_API_KEY" \
+      --set secrets.geminiAgentEndpoint="$STAGING_GEMINI_AGENT_ENDPOINT"
+  environment:
+    name: staging
+    url: https://feedback-platform.staging.example.com

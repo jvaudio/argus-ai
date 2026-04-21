@@ -1,0 +1,103 @@
+:host {
+  display: block;
+}
+
+.feedback-toolbar-wrap :where(button) {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.feedback-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a1a;
+  color: rgb(255 255 255 / 88%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%), 0 4px 16px rgb(0 0 0 / 15%);
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  padding: 0;
+  transition:
+    width 0.4s cubic-bezier(0.19, 1, 0.22, 1),
+    border-radius 0.4s cubic-bezier(0.19, 1, 0.22, 1),
+    padding 0.4s cubic-bezier(0.19, 1, 0.22, 1),
+    transform 0.15s ease,
+    background 0.15s ease;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.feedback-toolbar:not(.feedback-toolbar--expanded):hover {
+  background: #2a2a2a;
+  transform: scale(1.05);
+}
+
+.feedback-toolbar--expanded {
+  width: min(296px, calc(100vw - 2.5rem));
+  border-radius: 24px;
+  padding: 6px 8px;
+  justify-content: flex-start;
+}
+
+.feedback-toolbar-sparkle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+}
+
+.feedback-toolbar-rail {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.feedback-toolbar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  color: rgb(255 255 255 / 85%);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease,
+    opacity 0.2s ease;
+}
+
+.feedback-toolbar-btn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+
+.feedback-toolbar-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.feedback-toolbar-btn[data-active='true'] {
+  color: #3b82f6;
+  background-color: rgb(59 130 246 / 25%);
+}
+
+.feedback-toolbar-btn--danger:hover:not(:disabled) {
+  background-color: rgb(239 68 68 / 20%);
+  color: #f87171;
+}
+
+.feedback-toolbar-divider {
+  width: 1px;
+  height: 12px;
+  background: rgb(255 255 255 / 15%);
+  margin: 0 2px;
+  flex-shrink: 0;
+}

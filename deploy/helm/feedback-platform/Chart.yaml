@@ -1,0 +1,6 @@
+apiVersion: v2
+name: feedback-platform
+description: Feedback platform (Angular UI + Nest API + MCP dispatcher)
+type: application
+version: 0.1.0
+appVersion: 0.1.0

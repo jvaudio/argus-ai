@@ -77,8 +77,8 @@ flowchart LR
   qaUser[QAUserBrowser] --> ui[AngularFeedbackUI]
   reviewerUser[ReviewerBrowser] --> ui
 
-  ui -->|HTTP "POST /api/feedback"| api[NestFeedbackAPI]
-  ui -->|WebSocket "/feedback"| realtime[SocketIoGateway]
+  ui -->|HTTP POST /api/feedback| api[NestFeedbackAPI]
+  ui -->|WebSocket /feedback| realtime[SocketIoGateway]
   realtime --> ui
 
   api -->|ORM| pg[(PostgreSQLCloudSQL)]
@@ -87,7 +87,7 @@ flowchart LR
   api --> jobs[(dispatch_jobs)]
 
   api --> outbox[DispatchOutboxWorker]
-  outbox -->|HTTP "POST /dispatch"| mcp[NestFeedbackMcpService]
+  outbox -->|HTTP POST /dispatch| mcp[NestFeedbackMcpService]
   mcp -->|Tool or HTTP forwarding| gemini[GeminiAgentEndpoint]
 ```
 
